@@ -1,4 +1,5 @@
 #include "global.h"
+#include "load_save.h"
 #include "malloc.h"
 #include "apprentice.h"
 #include "battle.h"
@@ -6640,7 +6641,7 @@ enum Type GetTeraTypeFromPersonality(struct Pokemon *mon)
 
 struct Pokemon *GetSavedPlayerPartyMon(u32 index)
 {
-    return &gSaveBlock1Ptr->playerParty[index];
+    return &gSaveBlock1Ptr->playerParty[gSaveBlock1Ptr->player][index];
 }
 
 u8 *GetSavedPlayerPartyCount(void)
@@ -6650,7 +6651,7 @@ u8 *GetSavedPlayerPartyCount(void)
 
 void SavePlayerPartyMon(u32 index, struct Pokemon *mon)
 {
-    gSaveBlock1Ptr->playerParty[index] = *mon;
+    gSaveBlock1Ptr->playerParty[gSaveBlock1Ptr->player][index] = *mon;
 }
 
 bool32 IsSpeciesOfType(enum Species species, enum Type type)

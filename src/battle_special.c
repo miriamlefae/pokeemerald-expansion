@@ -36,7 +36,7 @@ void CB2_EndSpecialTrainerBattle(void)
     case SPECIAL_BATTLE_SECRET_BASE:
         for (i = 0; i < PARTY_SIZE; i++)
         {
-            enum Item itemBefore = GetMonData(&gSaveBlock1Ptr->playerParty[i], MON_DATA_HELD_ITEM);
+            enum Item itemBefore = GetMonData(&gSaveBlock1Ptr->playerParty[gSaveBlock1Ptr->player][i], MON_DATA_HELD_ITEM);
             SetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_HELD_ITEM, &itemBefore);
         }
         break;
@@ -49,7 +49,7 @@ void CB2_EndSpecialTrainerBattle(void)
             for (i = 0; i < 3; i++)
             {
                 if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES))
-                    gSaveBlock1Ptr->playerParty[i] = gParties[B_TRAINER_PLAYER][i];
+                    gSaveBlock1Ptr->playerParty[gSaveBlock1Ptr->player][i] = gParties[B_TRAINER_PLAYER][i];
             }
         }
         gSpecialVar_Result = gBattleOutcome;
@@ -80,7 +80,7 @@ void DoSpecialTrainerBattle(void)
         for (i = 0; i < PARTY_SIZE; i++)
         {
             enum Item itemBefore = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_HELD_ITEM);
-            SetMonData(&gSaveBlock1Ptr->playerParty[i], MON_DATA_HELD_ITEM, &itemBefore);
+            SetMonData(&gSaveBlock1Ptr->playerParty[gSaveBlock1Ptr->player][i], MON_DATA_HELD_ITEM, &itemBefore);
         }
         CreateTask(Task_StartBattleAfterTransition, 1);
         PlayMapChosenOrBattleBGM(0);

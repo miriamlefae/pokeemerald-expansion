@@ -1,0 +1,99 @@
+#include "global.h"
+#include "constants/event_objects.h"
+#include "constants/global.h"
+#include "constants/maps.h"
+#include "constants/player_change.h"
+#include "constants/trainers.h"
+#include "event_object_movement.h"
+#include "field_player_avatar.h"
+#include "field_screen_effect.h"
+#include "fieldmap.h"
+#include "global.fieldmap.h"
+#include "load_save.h"
+#include "overworld.h"
+#include "player_change.h"
+#include "pokemon.h"
+#include "string_util.h"
+
+static const u16 sEmeraldPlayerAvatarGfxIds[] = {
+    [PLAYER_AVATAR_STATE_NORMAL]     = OBJ_EVENT_GFX_MAY_NORMAL,
+    [PLAYER_AVATAR_STATE_MACH_BIKE]  = OBJ_EVENT_GFX_MAY_MACH_BIKE,
+    [PLAYER_AVATAR_STATE_ACRO_BIKE]  = OBJ_EVENT_GFX_MAY_ACRO_BIKE,
+    [PLAYER_AVATAR_STATE_SURFING]    = OBJ_EVENT_GFX_MAY_SURFING,
+    [PLAYER_AVATAR_STATE_UNDERWATER] = OBJ_EVENT_GFX_MAY_UNDERWATER,
+    [PLAYER_AVATAR_STATE_FIELD_MOVE] = OBJ_EVENT_GFX_MAY_FIELD_MOVE,
+    [PLAYER_AVATAR_STATE_FISHING]    = OBJ_EVENT_GFX_MAY_FISHING,
+    [PLAYER_AVATAR_STATE_WATERING]   = OBJ_EVENT_GFX_MAY_WATERING,
+    [PLAYER_AVATAR_STATE_VSSEEKER]   = OBJ_EVENT_GFX_MAY_FIELD_MOVE,
+};
+
+static const u16 sFRLGPlayerAvatarGfxIds[] = {
+    [PLAYER_AVATAR_STATE_NORMAL]     = OBJ_EVENT_GFX_GREEN_NORMAL,
+    [PLAYER_AVATAR_STATE_MACH_BIKE]  = OBJ_EVENT_GFX_GREEN_BIKE,
+    [PLAYER_AVATAR_STATE_ACRO_BIKE]  = OBJ_EVENT_GFX_GREEN_BIKE,
+    [PLAYER_AVATAR_STATE_SURFING]    = OBJ_EVENT_GFX_GREEN_SURF,
+    [PLAYER_AVATAR_STATE_UNDERWATER] = OBJ_EVENT_GFX_GREEN_SURF,
+    [PLAYER_AVATAR_STATE_FIELD_MOVE] = OBJ_EVENT_GFX_GREEN_FIELD_MOVE,
+    [PLAYER_AVATAR_STATE_FISHING]    = OBJ_EVENT_GFX_GREEN_FISH,
+    [PLAYER_AVATAR_STATE_WATERING]   = OBJ_EVENT_GFX_GREEN_FIELD_MOVE,
+    [PLAYER_AVATAR_STATE_VSSEEKER]   = OBJ_EVENT_GFX_GREEN_VS_SEEKER,
+};
+
+const struct Player gPlayers[PLAYER_COUNT] = {
+    [PLAYER_1] = {
+        .name = COMPOUND_STRING("LEAF"),
+        .gender = FEMALE,
+        .gfxIds = sFRLGPlayerAvatarGfxIds,
+        .facilityClass = FACILITY_CLASS_LEAF
+    },
+    [PLAYER_2] = {
+        .name = COMPOUND_STRING("MAY"),
+        .gender = FEMALE,
+        .gfxIds = sEmeraldPlayerAvatarGfxIds,
+        .facilityClass = FACILITY_CLASS_MAY
+    },
+};
+
+// Static Functions
+static void ResetPlayerAvatar(void);
+static void SavePlayerPosition(void);
+
+void SwapPlayer(void)
+{
+    SavePlayerPosition();
+    gSaveBlock1Ptr->player ^= 1;
+    struct WarpData* warp = &gSaveBlock1Ptr->playerPositions[gSaveBlock1Ptr->player].warpData;
+    SetWarpDestination(warp->mapGroup, warp->mapNum, WARP_ID_NONE, warp->x, warp->y);
+    StringCopy_PlayerName(gSaveBlock2Ptr->playerName, gPlayers[gSaveBlock1Ptr->player].name);
+    ZeroPlayerPartyMons();
+    LoadPlayerParty();
+    DoWarp();
+}
+
+static void SavePlayerPosition(void)
+{
+    u32 player = gSaveBlock1Ptr->player;
+
+    struct PlayerPostition p = {
+        .coords = gSaveBlock1Ptr->pos,
+        .warpData = {
+            .warpId = gSaveBlock1Ptr->location.warpId,
+            .mapGroup = gSaveBlock1Ptr->location.mapGroup,
+            .mapNum = gSaveBlock1Ptr->location.mapNum,
+            .x = gSaveBlock1Ptr->pos.x,
+            .y = gSaveBlock1Ptr->pos.y
+        }
+    };
+    gSaveBlock1Ptr->playerPositions[player] = p;
+}
+
+static void UNUSED ResetPlayerAvatar()
+{
+    u16 x, y;
+    GetCameraFocusCoords(&x, &y);
+    u8 direction = GetPlayerFacingDirection();
+    struct ObjectEvent* playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
+    RemoveObjectEvent(playerObj);
+    ClearPlayerAvatarInfo();
+    InitPlayerAvatar(x, y, direction, gSaveBlock2Ptr->playerGender);
+}

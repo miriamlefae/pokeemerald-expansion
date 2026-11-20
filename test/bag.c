@@ -100,7 +100,7 @@ TEST("Berries are sorted correctly in the bag")
 TEST("Items are correctly sorted and compacted in the bag")
 {
     struct BagPocket *pocket = &gBagPockets[POCKET_ITEMS];
-    memset(pocket->itemSlots, 0, sizeof(gSaveBlock1Ptr->bag.items));
+    memset(pocket->itemSlots, 0, sizeof(gSaveBlock1Ptr->bags[0].items));
 
     ASSUME(GetItemPocket(ITEM_NUGGET) == POCKET_ITEMS);
     ASSUME(GetItemPocket(ITEM_BIG_NUGGET) == POCKET_ITEMS);
