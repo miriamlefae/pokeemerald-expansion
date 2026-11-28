@@ -9,4 +9,4 @@ struct Player {
 
 extern const struct Player gPlayers[3];
 
-void SwapPlayer(void);
+void CyclePlayers(void);

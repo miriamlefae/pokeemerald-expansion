@@ -14,6 +14,8 @@
 #include "player_change.h"
 #include "pokemon.h"
 #include "string_util.h"
+    
+//TODO: Spawn other player on warp
 
 static const u16 sEmeraldPlayerAvatarGfxIds[] = {
     [PLAYER_AVATAR_STATE_NORMAL]     = OBJ_EVENT_GFX_MAY_NORMAL,
@@ -39,6 +41,19 @@ static const u16 sFRLGPlayerAvatarGfxIds[] = {
     [PLAYER_AVATAR_STATE_VSSEEKER]   = OBJ_EVENT_GFX_GREEN_VS_SEEKER,
 };
 
+
+static const u16 sRedPLayerAvatarGfx[] = {
+    [PLAYER_AVATAR_STATE_NORMAL]     = OBJ_EVENT_GFX_RED_NORMAL,
+    [PLAYER_AVATAR_STATE_MACH_BIKE]  = OBJ_EVENT_GFX_RED_BIKE,
+    [PLAYER_AVATAR_STATE_ACRO_BIKE]  = OBJ_EVENT_GFX_RED_BIKE,
+    [PLAYER_AVATAR_STATE_SURFING]    = OBJ_EVENT_GFX_RED_SURF,
+    [PLAYER_AVATAR_STATE_UNDERWATER] = OBJ_EVENT_GFX_RED_SURF,
+    [PLAYER_AVATAR_STATE_FIELD_MOVE] = OBJ_EVENT_GFX_RED_FIELD_MOVE,
+    [PLAYER_AVATAR_STATE_FISHING]    = OBJ_EVENT_GFX_RED_FISH,
+    [PLAYER_AVATAR_STATE_WATERING]   = OBJ_EVENT_GFX_RED_FIELD_MOVE,
+    [PLAYER_AVATAR_STATE_VSSEEKER]   = OBJ_EVENT_GFX_RED_VS_SEEKER,
+};
+
 const struct Player gPlayers[PLAYER_COUNT] = {
     [PLAYER_1] = {
         .name = COMPOUND_STRING("LEAF"),
@@ -52,16 +67,22 @@ const struct Player gPlayers[PLAYER_COUNT] = {
         .gfxIds = sEmeraldPlayerAvatarGfxIds,
         .facilityClass = FACILITY_CLASS_MAY
     },
+    [PLAYER_3] = {
+        .name = COMPOUND_STRING("RED"),
+        .gender = MALE,
+        .gfxIds = sRedPLayerAvatarGfx,
+        .facilityClass = FACILITY_CLASS_RED,
+    }
 };
 
 // Static Functions
 static void ResetPlayerAvatar(void);
 static void SavePlayerPosition(void);
 
-void SwapPlayer(void)
+void CyclePlayers(void)
 {
     SavePlayerPosition();
-    gSaveBlock1Ptr->player ^= 1;
+    gSaveBlock1Ptr->player = (gSaveBlock1Ptr->player + 1) % PLAYER_COUNT;
     struct WarpData* warp = &gSaveBlock1Ptr->playerPositions[gSaveBlock1Ptr->player].warpData;
     SetWarpDestination(warp->mapGroup, warp->mapNum, WARP_ID_NONE, warp->x, warp->y);
     StringCopy_PlayerName(gSaveBlock2Ptr->playerName, gPlayers[gSaveBlock1Ptr->player].name);
