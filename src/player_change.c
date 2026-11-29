@@ -10,10 +10,12 @@
 #include "fieldmap.h"
 #include "global.fieldmap.h"
 #include "load_save.h"
+#include "main.h"
 #include "overworld.h"
 #include "player_change.h"
 #include "pokemon.h"
 #include "string_util.h"
+#include "script.h"
     
 //TODO: Spawn other player on warp
 
@@ -78,17 +80,30 @@ const struct Player gPlayers[PLAYER_COUNT] = {
 // Static Functions
 static void ResetPlayerAvatar(void);
 static void SavePlayerPosition(void);
+static void SetPlayer(u32 index);
 
-void CyclePlayers(void)
+static void SetPlayer(u32 index)
 {
     SavePlayerPosition();
-    gSaveBlock1Ptr->player = (gSaveBlock1Ptr->player + 1) % PLAYER_COUNT;
+    gSaveBlock1Ptr->player = index;
     struct WarpData* warp = &gSaveBlock1Ptr->playerPositions[gSaveBlock1Ptr->player].warpData;
     SetWarpDestination(warp->mapGroup, warp->mapNum, WARP_ID_NONE, warp->x, warp->y);
     StringCopy_PlayerName(gSaveBlock2Ptr->playerName, gPlayers[gSaveBlock1Ptr->player].name);
     ZeroPlayerPartyMons();
     LoadPlayerParty();
     DoWarp();
+}
+
+void CyclePlayers(void)
+{
+    SetPlayer((gSaveBlock1Ptr->player + 1) % PLAYER_COUNT);
+}
+
+bool8 ScrCmd_setplayer(struct ScriptContext *ctx)
+{
+    u32 index = ScriptReadByte(ctx);
+    SetPlayer(index);
+    return FALSE;
 }
 
 static void SavePlayerPosition(void)
