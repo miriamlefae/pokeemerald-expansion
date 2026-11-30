@@ -88,7 +88,7 @@ static void SetPlayer(u32 index)
 {
     SavePlayerPosition();
     gSaveBlock1Ptr->player = index;
-    struct WarpData* warp = &gSaveBlock1Ptr->playerPositions[gSaveBlock1Ptr->player].warpData;
+    struct WarpData* warp = &gSaveBlock1Ptr->playerPositions[gSaveBlock1Ptr->player];
     SetWarpDestination(warp->mapGroup, warp->mapNum, WARP_ID_NONE, warp->x, warp->y);
     StringCopy_PlayerName(gSaveBlock2Ptr->playerName, gPlayers[gSaveBlock1Ptr->player].name);
     ZeroPlayerPartyMons();
@@ -132,17 +132,14 @@ static void SavePlayerPosition(void)
 {
     u32 player = gSaveBlock1Ptr->player;
 
-    struct PlayerPostition p = {
-        .coords = gSaveBlock1Ptr->pos,
-        .warpData = {
-            .warpId = gSaveBlock1Ptr->location.warpId,
-            .mapGroup = gSaveBlock1Ptr->location.mapGroup,
-            .mapNum = gSaveBlock1Ptr->location.mapNum,
-            .x = gSaveBlock1Ptr->pos.x,
-            .y = gSaveBlock1Ptr->pos.y
-        }
-    };
-    gSaveBlock1Ptr->playerPositions[player] = p;
+    struct WarpData w = {
+        .warpId = gSaveBlock1Ptr->location.warpId,
+        .mapGroup = gSaveBlock1Ptr->location.mapGroup,
+        .mapNum = gSaveBlock1Ptr->location.mapNum,
+        .x = gSaveBlock1Ptr->pos.x,
+        .y = gSaveBlock1Ptr->pos.y};
+
+    gSaveBlock1Ptr->playerPositions[player] = w;
 }
 
 static void UNUSED ResetPlayerAvatar()

@@ -704,17 +704,7 @@ static void SetPlayerCoordsFromWarp(void)
 
 void SetPlayerPosition(enum PlayerId p, struct WarpData* w)
 {
-    struct PlayerPostition position = {
-        .coords = (struct Coords16){w->x, w->y},
-        .warpData = {
-            .warpId = w->warpId,
-            .mapGroup = w->mapGroup,
-            .mapNum = w->mapNum,
-            .x = w->x,
-            .y = w->y},
-    };
-
-    gSaveBlock1Ptr->playerPositions[p] = position;
+    gSaveBlock1Ptr->playerPositions[p] = *w;
 
 }
 

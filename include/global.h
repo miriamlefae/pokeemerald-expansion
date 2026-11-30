@@ -674,11 +674,6 @@ struct WarpData
     s16 x, y;
 };
 
-struct PlayerPostition {
-    struct WarpData warpData;
-    struct Coords16 coords;
-};
-
 struct ItemSlot
 {
     enum Item itemId;
@@ -1106,7 +1101,7 @@ struct SaveBlock1
     /*0x14*/ struct WarpData dynamicWarp;
     /*0x1C*/ struct WarpData lastHealLocation; // used by white-out and teleport
     /*0x24*/ struct WarpData escapeWarp; // used by Dig and Escape Rope
-             struct PlayerPostition playerPositions[PLAYER_COUNT];
+             struct WarpData playerPositions[PLAYER_COUNT];
     /*0x2C*/ u16 savedMusic;
     /*0x2E*/ u8 weather;
     /*0x2F*/ u8 weatherCycleStage;
