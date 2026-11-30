@@ -10,3 +10,6 @@ struct Player {
 extern const struct Player gPlayers[3];
 
 void CyclePlayers(void);
+const u8* GetAltPlayerScriptPtr(enum PlayerId p);
+void TrySpawnOtherPlayers(void);
+

@@ -26,6 +26,7 @@
 #include "match_call.h"
 #include "metatile_behavior.h"
 #include "overworld.h"
+#include "player_change.h"
 #include "pokemon.h"
 #include "safari_zone.h"
 #include "script.h"
@@ -411,6 +412,8 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
         script = EventScript_Follower;
     else if (InTrainerHill() == TRUE)
         script = GetTrainerHillTrainerScript();
+    else if (IS_LOCALID_ALT_PLAYER(gObjectEvents[objectEventId].localId))
+        script = GetAltPlayerScriptPtr(0);
     else
         script = GetObjectEventScriptPointerByObjectEventId(objectEventId);
 

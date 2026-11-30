@@ -1,4 +1,5 @@
 #include "global.h"
+#include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/global.h"
 #include "constants/maps.h"
@@ -6,6 +7,7 @@
 #include "constants/trainers.h"
 #include "event_data.h"
 #include "event_object_movement.h"
+#include "event_scripts.h"
 #include "field_player_avatar.h"
 #include "field_screen_effect.h"
 #include "fieldmap.h"
@@ -151,4 +153,38 @@ static void UNUSED ResetPlayerAvatar()
     RemoveObjectEvent(playerObj);
     ClearPlayerAvatarInfo();
     InitPlayerAvatar(x, y, direction, gSaveBlock2Ptr->playerGender);
+}
+
+extern const u8 EventScript_AltPlayer_Placeholder[];
+
+void TrySpawnOtherPlayers(void)
+{
+    for (u32 i = 0; i < PLAYER_COUNT; i++)
+    {
+        if (i == gSaveBlock1Ptr->player)
+            continue;
+
+        if (gSaveBlock1Ptr->location.mapGroup != gSaveBlock1Ptr->playerPositions[i].mapGroup || gSaveBlock1Ptr->location.mapNum != gSaveBlock1Ptr->playerPositions[i].mapNum)
+            continue;
+
+
+    struct ObjectEventTemplate template =
+    {
+        .localId = LOCALID_PLAYERS_START + i,
+        .graphicsId = gPlayers[i].gfxIds[PLAYER_AVATAR_STATE_NORMAL],
+        .flagId = 0,
+        .x = gSaveBlock1Ptr->playerPositions[i].x,
+        .y = gSaveBlock1Ptr->playerPositions[i].y,
+        .elevation = ELEVATION_DEFAULT,
+        .movementType = MOVEMENT_TYPE_LOOK_AROUND,
+    };
+
+    SpawnSpecialObjectEvent(&template);
+
+    }
+}
+
+const u8* GetAltPlayerScriptPtr(enum PlayerId p)
+{
+    return EventScript_AltPlayer_Placeholder;
 }

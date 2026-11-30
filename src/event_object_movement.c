@@ -28,6 +28,7 @@
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
+#include "player_change.h"
 #include "pokemon.h"
 #include "pokeball.h"
 #include "random.h"
@@ -3487,6 +3488,7 @@ void UpdateObjectEventsForCameraUpdate(s16 x, s16 y)
 {
     UpdateObjectEventCoordsForCameraUpdate();
     TrySpawnObjectEvents(x, y);
+    TrySpawnOtherPlayers();
     RemoveObjectEventsOutsideView();
 }
 
