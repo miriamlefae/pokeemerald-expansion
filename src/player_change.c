@@ -12,12 +12,14 @@
 #include "field_screen_effect.h"
 #include "fieldmap.h"
 #include "gba/defines.h"
+#include "gba/isagbprint.h"
 #include "global.fieldmap.h"
 #include "load_save.h"
 #include "main.h"
 #include "overworld.h"
 #include "player_change.h"
 #include "pokemon.h"
+#include "random.h"
 #include "string_util.h"
 #include "script.h"
     
@@ -80,6 +82,9 @@ const struct Player gPlayers[PLAYER_COUNT] = {
         .facilityClass = FACILITY_CLASS_RED,
     }
 };
+
+extern const u8* AltPlayer_ScriptPtrs[];
+extern const u8* AltPlayer_ScriptPtrsEnd[];
 
 // Static Functions
 static void ResetPlayerAvatar(void);
@@ -155,8 +160,6 @@ static void UNUSED ResetPlayerAvatar()
     InitPlayerAvatar(x, y, direction, gSaveBlock2Ptr->playerGender);
 }
 
-extern const u8 EventScript_AltPlayer_Placeholder[];
-
 void TrySpawnOtherPlayers(void)
 {
     for (u32 i = 0; i < PLAYER_COUNT; i++)
@@ -164,7 +167,8 @@ void TrySpawnOtherPlayers(void)
         if (i == gSaveBlock1Ptr->player)
             continue;
 
-        if (gSaveBlock1Ptr->location.mapGroup != gSaveBlock1Ptr->playerPositions[i].mapGroup || gSaveBlock1Ptr->location.mapNum != gSaveBlock1Ptr->playerPositions[i].mapNum)
+        if (gSaveBlock1Ptr->location.mapGroup != gSaveBlock1Ptr->playerPositions[i].mapGroup 
+            || gSaveBlock1Ptr->location.mapNum != gSaveBlock1Ptr->playerPositions[i].mapNum)
             continue;
 
 
@@ -186,5 +190,14 @@ void TrySpawnOtherPlayers(void)
 
 const u8* GetAltPlayerScriptPtr(enum PlayerId p)
 {
-    return EventScript_AltPlayer_Placeholder;
+    u32 index = RandomUniform(RNG_NONE, 0, 1);
+
+    if (AltPlayer_ScriptPtrs + index < AltPlayer_ScriptPtrsEnd)
+        return AltPlayer_ScriptPtrs[index];
+    else
+    {
+     errorf();
+     return NULL;
+    }
 }
+
