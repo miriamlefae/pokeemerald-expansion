@@ -190,6 +190,7 @@ bool32 IsSendingKeysOverCable(void);
 void ClearLinkPlayerObjectEvents(void);
 bool16 SetTimeOfDay(u16 hours);
 bool8 MetatileBehavior_IsSurfableInSeafoamIslands(u16 metatileBehavior);
+void SetPlayerPosition(enum PlayerId p, struct WarpData* w);
 
 // Item Description Headers
 enum ItemObtainFlags

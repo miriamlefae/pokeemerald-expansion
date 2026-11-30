@@ -4,10 +4,12 @@
 #include "constants/maps.h"
 #include "constants/player_change.h"
 #include "constants/trainers.h"
+#include "event_data.h"
 #include "event_object_movement.h"
 #include "field_player_avatar.h"
 #include "field_screen_effect.h"
 #include "fieldmap.h"
+#include "gba/defines.h"
 #include "global.fieldmap.h"
 #include "load_save.h"
 #include "main.h"
@@ -103,6 +105,26 @@ bool8 ScrCmd_setplayer(struct ScriptContext *ctx)
 {
     u32 index = ScriptReadByte(ctx);
     SetPlayer(index);
+    return FALSE;
+}
+
+bool8 ScrCmd_setplayerposition(struct ScriptContext *ctx)
+{
+    u32 index = ScriptReadByte(ctx);
+    u32 mapGroup = ScriptReadByte(ctx);
+    u32 mapNum = ScriptReadByte(ctx);
+    u32 warpId = ScriptReadByte(ctx);
+    s16 x = VarGet(ScriptReadHalfword(ctx));
+    s16 y = VarGet(ScriptReadHalfword(ctx));
+
+    struct WarpData w = {
+        .mapGroup = mapGroup,
+        .mapNum = mapNum,
+        .warpId = warpId,
+        .x = x, .y = y
+    };
+
+    SetPlayerPosition(index, &w);
     return FALSE;
 }
 
