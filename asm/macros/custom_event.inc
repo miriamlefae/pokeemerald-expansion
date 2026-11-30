@@ -7,6 +7,9 @@
 .endm
 
 @ Sets the position of the given player
+@ The a,b,c args work just like with warps;
+@ Check the comment for the `formatwarp` macro
+@ for more info
 .macro setplayerposition index:req, map:req, a, b, c
   callnative ScrCmd_setplayerposition
   .byte \index
